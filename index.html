@@ -664,8 +664,8 @@ async function loadSlots(dateVal) {
   }
 }
 
-// 初始載入
-renderSlots(null);
+// 初始載入 — 直接從 Sheets 讀取
+loadSlots(dateInput.value);
 dateInput.addEventListener('change', () => loadSlots(dateInput.value));
 
 // SERVICE
