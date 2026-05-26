@@ -644,17 +644,22 @@ async function loadSlots(dateVal) {
   container.innerHTML = '<div style="color:#888;font-size:12px;padding:10px;grid-column:1/-1;">⏳ 載入時段中...</div>';
 
   if (SHEET_URL === '貼上你的_Apps_Script_網址') {
-    renderSlots(null); // 用預設
+    renderSlots(null);
     return;
   }
 
   try {
     const url = SHEET_URL + '?action=getSlots&date=' + encodeURIComponent(dateVal);
-    const res = await fetch(url, { method: 'GET', mode: 'no-cors' });
-    // no-cors 無法讀取回應內容，改用 jsonp 方式
-    // 若需要真正讀取，請在 Apps Script 加 CORS header
-    renderSlots(null);
+    const res = await fetch(url, { method: 'GET' });
+    const json = await res.json();
+    if (json.status === 'success' && json.slots && json.slots.length > 0) {
+      slotsData = json.slots;
+      renderSlots(slotsData);
+    } else {
+      renderSlots(null);
+    }
   } catch(e) {
+    console.warn('載入時段失敗，使用預設時段', e);
     renderSlots(null);
   }
 }
